@@ -58,6 +58,24 @@ cmake --build build</code></pre>
         <li><code>examples/</code> — small DAS programs useful for manual checks.</li>
       </ul>
     </section>
+    <section id="headers"><h2>Header files</h2>
+      <p>Headers in <code>include/das/</code> define the interfaces and data structures shared by DAS components.</p>
+      <ul>
+        <li><code>ast_printer.hpp</code> — formats parsed statements and expressions as readable AST text.</li>
+        <li><code>bytecode_compiler.hpp</code> — declares the compiler that converts AST nodes into bytecode and reports compile errors.</li>
+        <li><code>chunk.hpp</code> — stores bytecode instructions and the constants referenced by them.</li>
+        <li><code>expression.hpp</code> — defines AST node types for literals, operators, variables, assignments, and calls.</li>
+        <li><code>lexer.hpp</code> — scans source text into tokens and collects lexical errors.</li>
+        <li><code>opcode.hpp</code> — lists the bytecode instructions understood by the VM.</li>
+        <li><code>parser.hpp</code> — declares the parser that turns tokens into statement and expression ASTs.</li>
+        <li><code>semantic.hpp</code> — declares name, scope, function, and type analysis over the AST.</li>
+        <li><code>statement.hpp</code> — defines AST node types for declarations, control flow, functions, and returns.</li>
+        <li><code>token.hpp</code> — defines token kinds and token source-location data used by the lexer and parser.</li>
+        <li><code>types.hpp</code> — defines semantic value types and their display-name helper.</li>
+        <li><code>value.hpp</code> — represents runtime values and declares helpers for type names and formatting.</li>
+        <li><code>vm.hpp</code> — declares the bytecode virtual machine, its stack, and call-frame state.</li>
+      </ul>
+    </section>
     <section id="workflow"><h2>Development workflow</h2>
       <ol>
         <li>Choose a nearby example or test that exercises the behavior you intend to change.</li>
