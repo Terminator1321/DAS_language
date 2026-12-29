@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Developer guide for working on the DAS programming language implementation.">
+  <title>DAS Source Development Guide</title>
+  <style>
+    :root { color-scheme: light dark; font: 16px/1.65 system-ui, sans-serif; --accent: #7557d5; --panel: color-mix(in srgb, CanvasText 5%, Canvas); }
+    body { margin: 0; color: CanvasText; background: Canvas; }
+    header, main, footer { width: min(920px, calc(100% - 2.5rem)); margin-inline: auto; }
+    header { padding: 3rem 0 1rem; border-bottom: 1px solid color-mix(in srgb, CanvasText 20%, transparent); }
+    h1 { line-height: 1.15; margin-bottom: .35rem; } h2 { margin-top: 2.4rem; }
+    a { color: var(--accent); } code, pre { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; }
+    code { background: var(--panel); padding: .1rem .3rem; border-radius: .25rem; }
+    pre { overflow-x: auto; background: var(--panel); padding: 1rem; border-radius: .5rem; }
+    nav ul { display: flex; flex-wrap: wrap; gap: .5rem 1.25rem; padding-left: 1.2rem; }
+    .muted { opacity: .75; } footer { margin-top: 3rem; padding: 1.5rem 0; border-top: 1px solid color-mix(in srgb, CanvasText 20%, transparent); }
+  </style>
+</head>
+<body>
+  <header>
+    <p class="muted">DAS · Developer documentation</p>
+    <h1>Developing the DAS source code</h1>
+    <p>A practical map of the compiler and runtime, with build instructions and pointers for making changes.</p>
+    <nav aria-label="Contents"><ul>
+      <li><a href="#build">Build</a></li><li><a href="#pipeline">Pipeline</a></li>
+      <li><a href="#layout">Source layout</a></li><li><a href="#workflow">Change workflow</a></li>
+      <li><a href="#language">Language examples</a></li>
+    </ul></nav>
+  </header>
+  <main>
+    <section id="build"><h2>Build the project</h2>
+      <p>DAS uses CMake and requires a C++20 compiler. From the repository root, configure and build with:</p>
+      <pre><code>cmake -S . -B build
+cmake --build build</code></pre>
+      <p>The executable is named <code>das</code> (or <code>das.exe</code> on Windows). Run a source file with <code>das path/to/file.das</code>. The current command-line program prints tokens, the AST, compiler status, then runs the program.</p>
+      <p>The CMake project also defines <code>das_tests</code>, <code>das_value_tests</code>, and <code>das_vm_tests</code>. Build those targets to compile the lexer, value, and VM test programs.</p>
+    </section>
+    <section id="pipeline"><h2>How source becomes output</h2>
+      <ol>
+        <li><strong>Read source:</strong> <code>src/main.cpp</code> loads the input file.</li>
+        <li><strong>Lex:</strong> <code>src/lexer/lexer.cpp</code> turns characters into tokens defined in <code>include/das/token.hpp</code>.</li>
+        <li><strong>Parse:</strong> <code>src/parser/parser.cpp</code> creates statement and expression nodes from <code>include/das/statement.hpp</code> and <code>include/das/expression.hpp</code>.</li>
+        <li><strong>Analyze:</strong> <code>src/semantic/semantic.cpp</code> and <code>types.cpp</code> check semantic and type rules.</li>
+        <li><strong>Compile:</strong> <code>src/compiler/bytecode_compiler.cpp</code> lowers the AST into a <code>Chunk</code>.</li>
+        <li><strong>Execute:</strong> <code>src/runtime/vm.cpp</code> interprets opcodes; runtime values and chunks are implemented alongside it.</li>
+      </ol>
+      <p>Errors are generally reported with line and column positions. When adding a language feature, follow it through each stage that needs to recognize, validate, compile, or execute it.</p>
+    </section>
+    <section id="layout"><h2>Repository map</h2>
+      <ul>
+        <li><code>include/das/</code> — public headers for tokens, AST nodes, semantic analysis, bytecode, values, and VM.</li>
+        <li><code>src/lexer/</code>, <code>src/parser/</code>, <code>src/semantic/</code> — front-end implementation.</li>
+        <li><code>src/compiler/</code> — AST-to-bytecode compiler.</li>
+        <li><code>src/runtime/</code> — bytecode chunk, runtime values, and virtual machine.</li>
+        <li><code>tests/</code> — focused lexer, value, and VM test programs.</li>
+        <li><code>examples/</code> — small DAS programs useful for manual checks.</li>
+      </ul>
+    </section>
+    <section id="workflow"><h2>Development workflow</h2>
+      <ol>
+        <li>Choose a nearby example or test that exercises the behavior you intend to change.</li>
+        <li>Update the relevant header and implementation. Keep token names, AST forms, opcode definitions, and compiler/VM behavior aligned.</li>
+        <li>Reconfigure or rebuild with CMake after changing source or build definitions.</li>
+        <li>Run the relevant test executable and try the DAS example through the CLI.</li>
+        <li>For errors, check both the reported source location and the stage that generated the diagnostic.</li>
+      </ol>
+      <p>Compiler warnings are enabled in CMake (<code>/W4</code> on MSVC, <code>-Wall -Wextra -Wpedantic</code> elsewhere).</p>
+    </section>
+    <section id="language"><h2>Language sample</h2>
+      <p>The repository examples show the current syntax. For example, <code>yap</code> prints a value, <code>ex</code> declares a variable, and <code>mommy</code> introduces a function:</p>
+      <pre><code>ex a = 5;
+mommy add(x: int, y: int): int {
+    karma x + y;
+}
+yap add(a, 10);</code></pre>
+      <p class="muted">Treat examples and implementation as the source of truth for supported syntax; this guide describes the current project structure, not a fixed language specification.</p>
+    </section>
+  </main>
+  <footer><small>DAS source development guide · Update this page as the compiler pipeline and build targets evolve.</small></footer>
+</body>
+</html>
