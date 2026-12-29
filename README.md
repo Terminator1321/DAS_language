@@ -84,4 +84,8 @@ For a component-by-component explanation of the headers and development flow, op
 
 ## License
 
-No license file is currently included. Add a license before redistributing this project or granting permissions beyond those provided by applicable law.
+DAS is licensed under the [MIT License](LICENSE).
+
+Copyright © 2026 Rohan Das (Terminator1321).
+
+You are free to use, modify, distribute, and commercially use this software under the terms of the MIT License.
