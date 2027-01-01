@@ -1,4 +1,5 @@
 #include "das/value.hpp"
+#include "das/string_object.hpp"
 
 #include <type_traits>
 
@@ -20,6 +21,14 @@ namespace das
                 return "float";
             else if constexpr (std::is_same_v<T, std::string>)
                 return "string";
+            else if constexpr (std::is_same_v<T, Object*>)
+            {
+                if (item == nullptr)
+                    return "null";
+                if (item->type() == ObjectType::STRING)
+                    return "string";
+                return "object";
+            }
             else
                 return "unknown";
 
@@ -42,6 +51,14 @@ namespace das
                 return std::to_string(item);
             else if constexpr (std::is_same_v<T, std::string>)
                 return item;
+            else if constexpr (std::is_same_v<T, Object*>)
+            {
+                if (item == nullptr)
+                    return "null";
+                if (item->type() == ObjectType::STRING)
+                    return static_cast<StringObject*>(item)->value();
+                return "<object>";
+            }
             else
                 return "";
         }, value.data);

@@ -64,3 +64,12 @@ add_executable(das_vm_tests
 target_include_directories(das_vm_tests PRIVATE
     ${PROJECT_SOURCE_DIR}/include
 )
+
+add_executable(das_object_tests
+    tests/object_tests.cpp
+    src/runtime/value.cpp
+)
+
+target_include_directories(das_object_tests PRIVATE
+    ${PROJECT_SOURCE_DIR}/include
+)
